@@ -11,7 +11,9 @@ export async function GET() {
   return NextResponse.json(list);
 }
 
-const COOLDOWN_MS = 60 * 1000; // 1 min
+// Cooldown between submissions from the same IP.
+// Set to 0 to effectively disable rate limiting for now.
+const COOLDOWN_MS = 0;
 const recentIps = new Map<string, number>();
 
 function getClientIp(req: NextRequest): string {
