@@ -2,8 +2,21 @@ import path from "path";
 import fs from "fs";
 import type { Feedback } from "./types";
 
-const DEFAULT_PATH = path.join(process.cwd(), "data", "feedback.json");
-const DATA_PATH = process.env.DATA_FILE_PATH || DEFAULT_PATH;
+function resolveDataPath(): string {
+  if (process.env.DATA_FILE_PATH) {
+    return process.env.DATA_FILE_PATH;
+  }
+
+  // In serverless environments like Vercel the filesystem is read-only
+  // except for /tmp, so use that in production.
+  if (process.env.VERCEL || process.env.NODE_ENV === "production") {
+    return path.join("/tmp", "sesi-feedback", "feedback.json");
+  }
+
+  return path.join(process.cwd(), "data", "feedback.json");
+}
+
+const DATA_PATH = resolveDataPath();
 
 function ensureDir() {
   const dir = path.dirname(DATA_PATH);
